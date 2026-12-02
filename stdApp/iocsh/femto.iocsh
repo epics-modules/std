@@ -13,4 +13,4 @@
 
 ### Load database records for Femto amplifiers
 dbLoadRecords("$(STD)/stdApp/Db/femto.db","P=$(PREFIX),H=$(HARDWARE),F=$(FUNC)")
-doAfterIocInit("seq &femto,'name=$(HARDWARE)$(FUNC),P=$(PREFIX),H=$(HARDWARE),F=$(FUNC),G1=$(G1_PV),G2=$(G2_PV),G3=$(G3_PV),NO=$(NO_PV)'")
+afterIocRunning("seq &femto,'name=$(HARDWARE)$(FUNC),P=$(PREFIX),H=$(HARDWARE),F=$(FUNC),G1=$(G1_PV),G2=$(G2_PV),G3=$(G3_PV),NO=$(NO_PV)'")
