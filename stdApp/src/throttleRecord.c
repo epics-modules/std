@@ -54,19 +54,19 @@ Modification Log:
 /* Create RSET - Record Support Entry Table */
 #define report NULL
 #define initialize NULL
-static long init_record();
-static long process();
-static long special();
+static long init_record(struct dbCommon *pcommon, int pass);
+static long process(struct dbCommon *pcommon);
+static long special(struct dbAddr *paddr, int after);
 #define get_value NULL
 #define cvt_dbaddr NULL
 #define get_array_info NULL
 #define put_array_info NULL
 #define get_units NULL
-static long get_precision();
+static long get_precision(const struct dbAddr *paddr, long *precision);
 #define get_enum_str NULL
 #define get_enum_strs NULL
 #define put_enum_str NULL
-static long get_graphic_double(DBADDR *, struct dbr_grDouble *);
+static long get_graphic_double(struct dbAddr *paddr, struct dbr_grDouble *pgd);
 #define get_control_double NULL
 #define get_alarm_double NULL
  
@@ -98,12 +98,12 @@ static void checkAlarms(throttleRecord *prec);
 //static void monitor(throttleRecord *prec);
 
 static void enterValue( throttleRecord *prec);
-static void delayFuncCallback();
+static void delayFuncCallback(CALLBACK *pcallback);
 static void valuePut( throttleRecord *prec);
 static void valueSync( throttleRecord *prec);
 
-static void checkLinkCallback();
-static void checkLink();
+static void checkLinkCallback(CALLBACK *pcallback);
+static void checkLink(struct throttleRecord *prec);
 
 enum { NOT_CA_LINK, CA_LINK_OK, CA_LINK_NOT_OK };
 typedef struct rpvtStruct 
@@ -130,9 +130,9 @@ typedef struct rpvtStruct
 } rpvtStruct;
 
 
-static long init_record(void *precord,int pass)
+static long init_record(struct dbCommon *pcommon,int pass)
 {
-  throttleRecord *prec = (throttleRecord *)precord;
+  throttleRecord *prec = (throttleRecord *)pcommon;
   rpvtStruct  *prpvt;
 
   struct link *plink;
@@ -228,8 +228,9 @@ static long init_record(void *precord,int pass)
   return 0;
 }
 
-static long process(throttleRecord *prec)
+static long process(struct dbCommon *pcommon)
 {
+  throttleRecord *prec = (throttleRecord *)pcommon;
   rpvtStruct *prpvt = prec->rpvt;
   unsigned short  monitor_mask;
 
@@ -451,7 +452,7 @@ static long special(DBADDR *paddr, int after)
 }
 
 
-static long get_precision(dbAddr *paddr, long *precision)
+static long get_precision(const struct dbAddr *paddr, long *precision)
 {
   throttleRecord *prec = (throttleRecord *)paddr->precord;
   int fieldIndex = dbGetFieldIndex(paddr);

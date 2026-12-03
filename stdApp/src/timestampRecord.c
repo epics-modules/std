@@ -36,7 +36,7 @@
 #include	<timestampRecord.h>
 #undef  GEN_SIZE_OFFSET
 
-static void monitor();
+static void monitor(timestampRecord *ptimestamp);
 
 /* Create RSET - Record Support Entry Table*/
 #define report NULL
@@ -44,6 +44,7 @@ static void monitor();
 #define init_record NULL
 static long process(dbCommon *pcommon);
 #define special NULL
+#define get_value NULL
 #define cvt_dbaddr NULL
 #define get_array_info NULL
 #define put_array_info NULL
@@ -63,6 +64,7 @@ rset timestampRSET={
 	init_record,
 	process,
 	special,
+	get_value,
 	cvt_dbaddr,
 	get_array_info,
 	put_array_info,

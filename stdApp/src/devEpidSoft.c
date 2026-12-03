@@ -58,28 +58,26 @@
 #include    <epicsExport.h>
 
 /* Create DSET */
-static long init_record();
-static long do_pid();
-typedef struct { /* epid DSET */
-    long            number;
-    DEVSUPFUN       dev_report;
-    DEVSUPFUN       init;
-    DEVSUPFUN       init_record;
-    DEVSUPFUN       get_ioint_info;
-    DEVSUPFUN       do_pid;
-} EPID_SOFT_DSET;
+static long init_record(struct dbCommon *pcommon);
+static long do_pid(epidRecord *pepid);
+typedef struct epidSoftDset { /* epid DSET */
+    dset common;
+    long (*do_pid)(epidRecord *pepid);
+} epidSoftDset;
 
-EPID_SOFT_DSET devEpidSoft = {
-    5,
-    NULL,
-    NULL,
-    init_record,
-    NULL,
+epidSoftDset devEpidSoft = {
+    {
+        5,
+        NULL,
+        NULL,
+        init_record,
+        NULL
+    },
     do_pid
 };
 epicsExportAddress(dset, devEpidSoft);
 
-static long init_record(epidRecord *pepid)
+static long init_record(struct dbCommon *pcommon)
 {
     /* For now we do nothing in this function */
     return(0);

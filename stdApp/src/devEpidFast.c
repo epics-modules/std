@@ -72,7 +72,7 @@ typedef struct {
 } epidFastPvt;
 
 /* These functions are called from the record */
-static long init_record(epidRecord *pepid);
+static long init_record(struct dbCommon *pcommon);
 static long update_params(epidRecord *epid);
 /* These are private functions */
 static void computeNumAverage(epidFastPvt *pPvt);
@@ -81,27 +81,26 @@ static void do_PID(epidFastPvt *pPvt, double readback);
 static void dataCallback(void *drvPvt, asynUser *pasynUser, double readback);
 static void intervalCallback(void *drvPvt, asynUser *pasynUser, double seconds);
 
-typedef struct {
-    long            number;
-    DEVSUPFUN       report;
-    DEVSUPFUN       init;
-    DEVSUPFUN       init_record;
-    DEVSUPFUN       get_ioint_info;
-    DEVSUPFUN       update_params;
+typedef struct epidFastDset {
+    dset common;
+    long (*update_params)(epidRecord *pepid);
 } epidFastDset;
 
 epidFastDset devEpidFast = {
-    6,
-    NULL,
-    NULL,
-    init_record,
-    NULL,
+    {
+        6,
+        NULL,
+        NULL,
+        init_record,
+        NULL
+    },
     update_params
 };
 epicsExportAddress(dset, devEpidFast);
 
-static long init_record(epidRecord *pepid)
+static long init_record(struct dbCommon *pcommon)
 {
+    epidRecord *pepid = (epidRecord *)pcommon;
     struct instio *pinstio;
     asynStatus status;
     asynUser *pasynUser;

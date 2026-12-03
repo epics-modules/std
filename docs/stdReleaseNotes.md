@@ -19,6 +19,12 @@ nav_order: 2
 > [SCALER](https://github.com/epics-modules/scaler) module in Release 3-6-3.
 > References to scaler code in older release notes below are historical.
 
+## Release 3-6-5 (unreleased)
+
+- Fixed C23 build issues.
+- Bugfix: `timestampRSET` was missing the `get_value` field, which misaligned every entry
+  from `cvt_dbaddr` onward. The field has been added.
+
 ## Release 3-6-4 (Jun. 5, 2023)
 
 - Fix ODEL logic in `devEpidSoftCallback.c`. Same fix made for `devEpidSoft.c`

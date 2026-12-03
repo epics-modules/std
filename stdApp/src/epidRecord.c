@@ -100,21 +100,21 @@
 /* Create RSET - Record Support Entry Table*/
 #define report NULL
 #define initialize NULL
-static long init_record();
-static long process();
+static long init_record(struct dbCommon *pcommon, int pass);
+static long process(struct dbCommon *pcommon);
 #define special NULL
 #define get_value NULL
 #define cvt_dbaddr NULL
 #define get_array_info NULL
 #define put_array_info NULL
-static long get_units();
-static long get_precision();
+static long get_units(struct dbAddr *paddr, char *units);
+static long get_precision(const struct dbAddr *paddr, long *precision);
 #define get_enum_str NULL
 #define get_enum_strs NULL
 #define put_enum_str NULL
-static long get_graphic_double();
-static long get_control_double();
-static long get_alarm_double();
+static long get_graphic_double(struct dbAddr *paddr, struct dbr_grDouble *pgd);
+static long get_control_double(struct dbAddr *paddr, struct dbr_ctrlDouble *pcd);
+static long get_alarm_double(struct dbAddr *paddr, struct dbr_alDouble *pad);
 
 rset epidRSET={
     RSETNUMBER,
@@ -138,23 +138,20 @@ rset epidRSET={
 
 epicsExportAddress(rset, epidRSET);
 
-struct epidDSET { /* epid DSET */
-    long            number;
-    DEVSUPFUN       dev_report;
-    DEVSUPFUN       init;
-    DEVSUPFUN       init_record;
-    DEVSUPFUN       get_ioint_info;
-    DEVSUPFUN       do_pid;
-};
+typedef struct epiddset { /* epid DSET */
+    dset common;
+    long (*do_pid)(epidRecord *pepid);
+} epiddset;
 
-static void checkAlarms();
-static void monitor();
+static void checkAlarms(epidRecord *pepid);
+static void monitor(epidRecord *pepid);
 
-
-static long init_record(epidRecord *pepid, int pass)
+
+static long init_record(struct dbCommon *pcommon, int pass)
 {
-    struct epidDSET *pdset;
-    int status;
+    epidRecord *pepid = (epidRecord *)pcommon;
+    epiddset *pdset;
+    long status;
 
     if (pass==0) return(0);
     /* initialize the setpoint for constant setpoint */
@@ -164,25 +161,26 @@ static long init_record(epidRecord *pepid, int pass)
     }
 
     /* must have dset defined */
-    if (!(pdset = (struct epidDSET *)(pepid->dset))) {
+    if (!(pdset = (epiddset *)(pepid->dset))) {
         recGblRecordError(S_dev_noDSET,(void *)pepid,"epid: init_record1");
         return(S_dev_noDSET);
     }
     /* must have do_pid function defined */
-    if ( (pdset->number < 5) || (pdset->do_pid == NULL) ) {
+    if ( (pdset->common.number < 5) || (pdset->do_pid == NULL) ) {
         recGblRecordError(S_dev_missingSup,(void *)pepid,"epid: init_record2");
-        printf("%ld %p\n",pdset->number, pdset->do_pid);
+        printf("%ld %p\n",pdset->common.number, pdset->do_pid);
         return(S_dev_missingSup);
     }
-    if (pdset->init_record) {
-        if ((status=(*pdset->init_record)(pepid))) return(status);
+    if (pdset->common.init_record) {
+        if ((status=pdset->common.init_record(pcommon))) return(status);
     }
     return(0);
 }
 
-static long process(epidRecord *pepid)
+static long process(struct dbCommon *pcommon)
 {
-    struct epidDSET *pdset = (struct epidDSET *)(pepid->dset);
+    epidRecord *pepid = (epidRecord *)pcommon;
+    epiddset *pdset = (epiddset *)(pepid->dset);
     long  status;
     int pact=pepid->pact;
 
@@ -211,7 +209,7 @@ static long process(epidRecord *pepid)
         }
     }
 
-    status = (*pdset->do_pid)(pepid);
+    status = pdset->do_pid(pepid);
     /* See if device support set pact=true, meaning  it will call us back */
     if (!pact && pepid->pact) return(0);
     pepid->pact = TRUE;
@@ -231,7 +229,7 @@ static long get_units(struct dbAddr *paddr, char *units)
     return(0);
 }
 
-static long get_precision(struct dbAddr *paddr, long *precision)
+static long get_precision(const struct dbAddr *paddr, long *precision)
 {
     struct epidRecord   *pepid=(struct epidRecord *)paddr->precord;
     int fieldIndex = dbGetFieldIndex(paddr);

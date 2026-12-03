@@ -6,7 +6,7 @@ include $(TOP)/configure/CONFIG
 #=============================
 
 # For base-7
-USR_CPPFLAGS += -DUSE_TYPED_RSET
+USR_CPPFLAGS += -DUSE_TYPED_RSET -DUSE_TYPED_DSET
 
 
 #PROD_HOST += caExample
