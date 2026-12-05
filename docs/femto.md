@@ -66,7 +66,7 @@ iocshLoad("$(STD)/iocsh/femto.iocsh", "PREFIX=xxx:, HARDWARE=A1, FUNC=femto, G1_
 
 ```
 dbLoadRecords("$(STD)/stdApp/Db/femto.db", "P=xxx:,H=A1,F=femto,G1=xxx:Unidig1Bo0,G2=xxx:Unidig1Bo1,G3=xxx:Unidig1Bo2,NO=xxx:Unidig1Bo3")
-doAfterIocInit("seq &femto, 'P=xxx:,H=A1,F=femto,G1=xxx:Unidig1Bo0,G2=xxx:Unidig1Bo1,G3=xxx:Unidig1Bo2,NO=xxx:Unidig1Bo3'")
+afterIocRunning("seq &femto, 'P=xxx:,H=A1,F=femto,G1=xxx:Unidig1Bo0,G2=xxx:Unidig1Bo1,G3=xxx:Unidig1Bo2,NO=xxx:Unidig1Bo3'")
 ```
 
 ## Transform-Based Drivers (`femto_DxPCA_x00`)
