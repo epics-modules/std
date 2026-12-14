@@ -19,14 +19,31 @@ nav_order: 2
 > [SCALER](https://github.com/epics-modules/scaler) module in Release 3-6-3.
 > References to scaler code in older release notes below are historical.
 
-## Release 3-6-5 (unreleased)
+## Release 3-6-5 (Dec. 14, 2026)
 
 - Fixed C23 build issues.
+- New `softMotorTf` database: an alternative to `softMotor` using transform
+  records for the forward and stop calculations. Includes request file and
+  MEDM/caQtDM/Phoebus displays.
+- `pid_control.db`: `DRVL`, `DRVH`, `LOPR`, `HOPR`, `PREC`, `SCAN`, `KP`, `KI`,
+  and `KD` now have defaults and no longer need to be passed as macros.
+- Updated the APS front-end shutter PVs in `autoShutter.vdb`.
+- Removed the replot button from `pid_plot_readback` screens.
 - Bugfix: `timestampRSET` was missing the `get_value` field, which misaligned every entry
   from `cvt_dbaddr` onward. The field has been added.
 - Bugfix: changed the soft motor `RDBL` link from `PP` to `NPP` in `softMotor.db` and
   `softMotorTf.db`. With `PP`, reading the readback re-processed the passive readback calc,
   which with `MDEL=-1` created a self-sustaining processing loop and high CPU usage.
+- Bugfix: `throttleRecord` now takes the record lock in its delayed callback before
+  updating the record, fixing a race that could stall the throttle.
+- Bugfix: `throttleRecord` wrote link-status flags to the wrong link, so the `SINP`
+  status could reflect the `OUT` link's connection state.
+- Bugfix: `epidRecord` left the `UDF` alarm uncommitted when the setpoint was undefined,
+  so it advertised `NO_ALARM` while undefined and latched a stale `INVALID` for one cycle
+  after recovering.
+- Bugfix: `devEpidSoft` and `devEpidSoftCallback` now abort unconditionally when `INP` is
+  a constant, instead of running the PID body against a stale value and driving `OUTL`
+  when the record was already `INVALID`.
 
 ## Release 3-6-4 (Jun. 5, 2023)
 
