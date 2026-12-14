@@ -24,6 +24,9 @@ nav_order: 2
 - Fixed C23 build issues.
 - Bugfix: `timestampRSET` was missing the `get_value` field, which misaligned every entry
   from `cvt_dbaddr` onward. The field has been added.
+- Bugfix: changed the soft motor `RDBL` link from `PP` to `NPP` in `softMotor.db` and
+  `softMotorTf.db`. With `PP`, reading the readback re-processed the passive readback calc,
+  which with `MDEL=-1` created a self-sustaining processing loop and high CPU usage.
 
 ## Release 3-6-4 (Jun. 5, 2023)
 
